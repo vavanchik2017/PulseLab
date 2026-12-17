@@ -1,0 +1,6 @@
+PulseLab uses dynamically linked Qt 6 libraries under LGPL v3.
+See licenses/qt6-base for license texts. Qt sources and MSYS2 build recipes:
+https://download.qt.io/archive/qt/6/
+https://github.com/msys2/MINGW-packages
+Windows HIDAPI 0.15.0 (BSD): https://github.com/libusb/hidapi/tree/hidapi-0.15.0
+See licenses/ for third-party notices.
