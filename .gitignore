@@ -1,0 +1,16 @@
+/build*/
+/cmake-build*/
+/out/
+/dist/
+*.dat
+*.dat.part
+*.log
+*.bin
+*.exe
+*.dll
+*.o
+/theme.ini
+/settings.txt
+/.idea/
+/.vscode/
+*.user
