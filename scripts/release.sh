@@ -2,8 +2,8 @@
 source "$(dirname "$0")/common.sh"
 tag=${1:-}
 mode=${2:---dry-run}
-usage="Использование: scripts/release.sh v1.2.3 [--dry-run|--draft|--publish]"
-[[ $# -le 2 && $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "$usage"
+usage="Использование: scripts/release.sh <v1.2|v1.2.3> [--dry-run|--draft|--publish]"
+[[ $# -le 2 && $tag =~ ^v[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || fail "$usage"
 case "$mode" in
     --dry-run|--draft|--publish) ;;
     *) fail "$usage" ;;
