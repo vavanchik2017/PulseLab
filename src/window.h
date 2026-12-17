@@ -20,7 +20,7 @@ inline QString stamp() {
 }
 struct Window : QWidget {
   QString dir;
-  QString legacyDir;
+  QStringList legacyDirs;
   QFile journal, data;
   QPlainTextEdit *log = new QPlainTextEdit;
   QLabel *state = new QLabel, *result = new QLabel("Ожидание данных");
@@ -371,7 +371,13 @@ struct Window : QWidget {
   }
   QString inputPath(const QString &name) const {
     QString current = dir + "/" + name;
-    return QFileInfo::exists(current) ? current : legacyDir + "/" + name;
+    if (!QFileInfo::exists(current))
+      for (const auto &folder : legacyDirs) {
+        const auto candidate = folder + "/" + name;
+        if (QFileInfo::exists(candidate))
+          return candidate;
+      }
+    return current;
   }
   void load() {
     auto lines = QString::fromUtf8(readFile(inputPath("settings.txt")))
@@ -507,12 +513,15 @@ struct Window : QWidget {
   }
   void populateHistory() {
     history->clear();
-    QDir current(dir), previous(legacyDir);
+    QDir current(dir);
     for (auto name : current.entryList({"*.dat"}, QDir::Files, QDir::Time))
       history->addItem(name, current.absoluteFilePath(name));
-    if (current != previous)
+    for (const auto &folder : legacyDirs) {
+      QDir previous(folder);
       for (auto name : previous.entryList({"*.dat"}, QDir::Files, QDir::Time))
-        history->addItem(name + " (архив)", previous.absoluteFilePath(name));
+        history->addItem(name + " (архив " + previous.dirName() + ")",
+                         previous.absoluteFilePath(name));
+    }
   }
   void showFile(QString file, bool manual = true) {
     if (file.isEmpty())
@@ -692,8 +701,10 @@ struct Window : QWidget {
     dir = testing ? testDir
                   : QStandardPaths::writableLocation(
                         QStandardPaths::AppLocalDataLocation);
-    legacyDir = testing ? dir : QDir::cleanPath(dir + "/../Version1.Debug");
-    setWindowTitle("STMGraph");
+    if (!testing)
+      for (const auto &name : {"STMGraph", "Version1.Debug"})
+        legacyDirs << QDir::cleanPath(dir + "/../" + name);
+    setWindowTitle("PulseLab");
     resize(1140, 800);
     QDir().mkpath(dir);
     journal.setFileName(dir + "/session_" + stamp() + ".log");

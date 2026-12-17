@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
 #endif
   QApplication app(argc, argv);
   app.setStyle("Fusion");
-  app.setApplicationName("STMGraph");
+  app.setApplicationName("PulseLab");
   bool test = app.arguments().contains("--self-test");
   QTemporaryDir tmp;
   if (test) {

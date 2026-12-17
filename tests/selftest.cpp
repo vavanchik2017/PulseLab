@@ -133,12 +133,23 @@ int selfTest(Window &w, QStringList args) {
 #endif
   QTemporaryDir old;
   check(old.isValid(), "legacy temp");
-  w.legacyDir = old.path();
+  QTemporaryDir recent;
+  check(recent.isValid(), "recent temp");
+  w.legacyDirs = {recent.path(), old.path()};
+  check(QFile::copy(w.data.fileName(), recent.filePath("recent.dat")),
+        "recent copy");
+  for (auto *folder : {&recent, &old})
+    check(QFile::copy(w.data.fileName(), folder->filePath("shared.dat")),
+          "shared copy");
+  check(w.inputPath("shared.dat") == recent.filePath("shared.dat"),
+        "archive priority");
   check(QFile::copy(w.data.fileName(), old.filePath("legacy.dat")),
         "legacy copy");
   check(QFile::copy(w.dir + "/settings.txt", old.filePath("settings.txt")),
         "legacy config");
   w.populateHistory();
+  check(w.history->findData(recent.filePath("recent.dat")) > 0,
+        "recent history");
   check(w.history->findData(old.filePath("legacy.dat")) > 0, "legacy history");
   check(w.inputPath("settings.txt") == w.dir + "/settings.txt",
         "local settings priority");
